@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot com AIMLAPI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        #chat-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            height: 500px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        #user-input {
+            width: calc(100% - 90px);
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        #send-btn {
+            width: 80px;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #send-btn:hover {
+            background-color: #45a049;
+        }
+        .user-message {
+            background-color: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 5px 0;
+            max-width: 80%;
+            float: right;
+            clear: both;
+        }
+        .bot-message {
+            background-color: #f1f1f1;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 5px 0;
+            max-width: 80%;
+            float: left;
+            clear: both;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chatbot com AIMLAPI</h1>
+    <div id="chat-container"></div>
+    <div>
+        <input type="text" id="user-input" placeholder="Digite sua mensagem..." autofocus>
+        <button id="send-btn">Enviar</button>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        
+        // URL da API AIMLAPI (verifique se está correta e atual)
+        const AIMLAPI_URL = 'https://api.aimlapi.com/aimlapi';
+        // Substitua pela sua chave de API se necessário
+        const API_KEY = '8ec26a0b2e384016987d5c4ccac655b1'; 
+
+        function addMessageToChat(message, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+            messageDiv.textContent = message;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessageToBot(message) {
+            try {
+                const response = await fetch(AIMLAPI_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        input: message,
+                        userId: 'user123' // Pode ser qualquer ID único para o usuário
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erro na resposta da API');
+                }
+
+                const data = await response.json();
+                return data.output || "Desculpe, não entendi. Pode reformular?";
+            } catch (error) {
+                console.error('Erro ao chamar a API:', error);
+                return "Houve um erro ao processar sua mensagem. Tente novamente mais tarde.";
+            }
+        }
+
+        async function handleUserInput() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            addMessageToChat(message, true);
+            userInput.value = '';
+            
+            const botResponse = await sendMessageToBot(message);
+            addMessageToChat(botResponse, false);
+        }
+
+        sendBtn.addEventListener('click', handleUserInput);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleUserInput();
+            }
+        });
+
+        // Mensagem inicial do bot
+        addMessageToChat("Olá! Eu sou um chatbot usando a API do AIMLAPI. Como posso te ajudar hoje?", false);
+    </script>
+</body>
+</html>
